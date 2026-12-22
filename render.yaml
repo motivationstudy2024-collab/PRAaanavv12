@@ -1,0 +1,37 @@
+# Render Blueprint for ClassRescue FastAPI Backend
+# Deploy via: Render Dashboard -> New -> Blueprint -> Connect GitHub repo
+services:
+  - type: web
+    name: classrescue-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: ALLOWED_ORIGIN_REGEX
+        value: ^https://.*\.vercel\.app$
+      - key: CLASSRESCUE_DB_PATH
+        value: /tmp/classrescue.db
+    # ------------------------------------------------------------------
+    # TRUE SQLITE PERSISTENCE ACROSS REDEPLOYS/RESTARTS (Recommended for
+    # multi-day judging). Requires Render Starter plan ($7/mo) + Disk:
+    # 1. Change `plan: free` above to `plan: starter`
+    # 2. Change `CLASSRESCUE_DB_PATH` above to `/var/data/classrescue.db`
+    # 3. Uncomment the `disk:` block below:
+    #
+    # disk:
+    #   name: classrescue-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # ------------------------------------------------------------------
